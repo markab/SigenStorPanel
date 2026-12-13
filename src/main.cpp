@@ -180,8 +180,8 @@ void apply_idle_dim() {
 }
 
 // Blanks the panel outright between two local times, and brings it back for a
-// button (buttons.cpp swallows the gesture that does the waking) or for the end
-// of the window.
+// touch or a button (touch_gt911.cpp and buttons.cpp swallow whatever does the
+// waking) or for the end of the window.
 //
 // Local, not UTC. The device's own clock is UTC — net.cpp asks NTP for no
 // timezone — so the offset has to come from the reading, which is the same one
@@ -225,9 +225,13 @@ void apply_screen_schedule() {
   }
   // Recently touched or pressed: leave it up. LVGL's inactivity timer is the same
   // one the idle dim reads, so a swipe through the screens holds it awake as
-  // naturally as it holds off the dim. For the room sensor the hold is the whole
-  // timeout: someone tapping at the panel is there, whatever the sensor thinks.
-  const uint32_t hold_ms = overnight ? PUCK_SCREEN_WAKE_S * 1000 : empty_after_ms;
+  // naturally as it holds off the dim. Overnight, a touch or BOOT lights it for as
+  // long as the dim timeout, so it goes dark again at the moment it would have
+  // dimmed (PUCK_SCREEN_WAKE_S when dimming is off). For the room sensor the hold
+  // is the whole timeout: someone tapping at the panel is there, whatever the
+  // sensor thinks.
+  const uint32_t wake_s = settings.dim_after_s > 0 ? settings.dim_after_s : PUCK_SCREEN_WAKE_S;
+  const uint32_t hold_ms = overnight ? wake_s * 1000 : empty_after_ms;
   if (lv_disp_get_inactive_time(nullptr) < hold_ms) {
     return;
   }

@@ -11,6 +11,7 @@
 #include <math.h>
 
 #include "board_config.h"
+#include "display.h"
 
 namespace {
 
@@ -20,6 +21,8 @@ uint8_t s_address = 0;
 lv_indev_drv_t s_indev_drv;
 lv_point_t s_last_point = {PUCK_LCD_WIDTH / 2, PUCK_LCD_HEIGHT / 2};
 bool s_pressed = false;
+// The touch that woke a dark panel, held back from LVGL until the finger lifts.
+bool s_waking = false;
 uint8_t s_rotation = 0;
 // Cosine and sine of the *negative* fine angle, so the transform is the inverse of
 // the one applied to the display. Precomputed: this runs on every touch report.
@@ -65,6 +68,26 @@ void ensure_reset_released() {
 
 void indev_read_cb(lv_indev_drv_t* /*drv*/, lv_indev_data_t* data) {
   const TouchPoints& points = s_touch.getTouchPoints();
+
+  // A touch on a dark panel turns the backlight on and does nothing else: the
+  // person touching cannot see what is under their finger, so it must not press a
+  // button or swipe to another screen. The whole touch is held back, up to the
+  // lift, and reported as no touch at all. Telling LVGL there was activity starts
+  // the same inactivity clock that the idle dim and the overnight schedule read,
+  // so the panel goes dark again once it has been left alone (main.cpp).
+  if (points.hasPoints() && display_asleep()) {
+    display_set_sleep(false);
+    lv_disp_trig_activity(nullptr);
+    s_waking = true;
+  }
+  if (s_waking) {
+    s_waking = points.hasPoints();
+    s_pressed = false;
+    data->point = s_last_point;
+    data->state = LV_INDEV_STATE_RELEASED;
+    return;
+  }
+
   if (points.hasPoints()) {
     const TouchPoint& point = points.getPoint(0);
 

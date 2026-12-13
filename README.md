@@ -408,7 +408,7 @@ updates, and nothing is stored anywhere else.
 <tr><td><strong>Dimmed</strong></td><td>How dim it goes when left alone. It dims rather than going dark, so it stays readable from across the room.</td></tr>
 <tr><td><strong>Dim after</strong></td><td>How long without a touch before it dims, or never.</td></tr>
 <tr><td><strong>Off when empty for</strong></td><td>With the optional room sensor (see <a href="#room-sensor-optional">Room sensor</a>): how long the room must be empty, with nobody touching the panel, before the backlight goes off. Never, or 1 to 60 minutes. Someone walking in brings it straight back. Below the slider is what the sensor sees right now.</td></tr>
-<tr><td><strong>Overnight: Backlight off, From, Until</strong></td><td>Hours to switch the backlight off completely. <strong>Off means off, not dimmed.</strong> A touch lights it again for a while. Inside these hours, the room sensor does not wake it.</td></tr>
+<tr><td><strong>Overnight: Backlight off, From, Until</strong></td><td>Hours to switch the backlight off completely. <strong>Off means off, not dimmed.</strong> A touch or BOOT lights it again until the dim timeout passes with nothing touched (30 seconds when dimming is off). The touch that wakes it does nothing else. Inside these hours, the room sensor does not wake it.</td></tr>
 <tr><td><strong>Upside down</strong> ↻</td><td>For hanging the panel with the cable at the top.</td></tr>
 </table>
 

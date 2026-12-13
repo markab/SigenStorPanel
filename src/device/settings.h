@@ -106,7 +106,8 @@ struct Settings {
   // Off here means off, not dimmed. That is not a reversal of the "dim, never
   // blank" rule the idle timer follows: dimming keeps a display readable for
   // someone who might glance at it, and this is for the hours nobody is there.
-  // Any button brings it back for PUCK_SCREEN_WAKE_S.
+  // A touch or BOOT brings it back until the dim timeout passes untouched
+  // (PUCK_SCREEN_WAKE_S when dimming is off).
   //
   // The times are local, read against the timezone the day charts use — the
   // device's own clock is UTC. The settings page shows the device's current
