@@ -1781,6 +1781,21 @@ int run_screenshot_pass(const std::string& output_directory) {
     lv_refr_now(nullptr);
     failures += save_shot(output_directory, "events_three_live") ? 0 : 1;
 
+    // A Happy Hour on its own, the longest figure a card carries ("11.2 of 16
+    // kWh") beside the battery's run. It once ran into it.
+    EventList happy = s_events;
+    GridEvent happy_hour = s_events.past[3];
+    happy_hour.state = EventState::Live;
+    happy_hour.start = s_events.now - 7 * 60;
+    happy_hour.end = happy_hour.start + 3600;
+    happy_hour.has_end = true;
+    happy.current = happy_hour;
+    happy.live[0] = happy_hour;
+    happy.live_count = 1;
+    ui_update_events(happy);
+    lv_refr_now(nullptr);
+    failures += save_shot(output_directory, "events_happy_hour_live") ? 0 : 1;
+
     // Today's case: a Saving Session and an Axle export both booked for the same
     // hour, 44 minutes away. Both are rows until they start.
     EventList booked = s_events;

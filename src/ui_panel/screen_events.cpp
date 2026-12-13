@@ -52,6 +52,7 @@ struct Card {
   lv_obj_t* pill_text;
   lv_obj_t* when;
   lv_obj_t* status;
+  lv_obj_t* figure_row;
   Figure figures[CARD_FIGURES];
 };
 
@@ -146,15 +147,25 @@ void build_card(Card& card) {
   card.status = label(card.box, &puck_font_20, PUCK_COLOUR_MUTED);
   lv_obj_align(card.status, LV_ALIGN_TOP_RIGHT, 0, 4);
 
+  // Side by side, each as wide as its own text, with a fixed gap between them.
+  // Fixed columns read tidier until a figure runs long: "1.3 of 16 kWh" on a
+  // free import ran into the battery's run beside it. A hidden figure takes no
+  // room in the row.
+  card.figure_row = plain(card.box);
+  lv_obj_set_size(card.figure_row, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(card.figure_row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(card.figure_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_END,
+                        LV_FLEX_ALIGN_END);
+  lv_obj_set_style_pad_column(card.figure_row, 64, LV_PART_MAIN);
+  lv_obj_align(card.figure_row, LV_ALIGN_BOTTOM_LEFT, 0, 0);
   for (int i = 0; i < CARD_FIGURES; ++i) {
     Figure& figure = card.figures[i];
-    figure.box = plain(card.box);
+    figure.box = plain(card.figure_row);
     lv_obj_set_size(figure.box, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(figure.box, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(figure.box, 2, LV_PART_MAIN);
     figure.caption = label(figure.box, &puck_font_14, PUCK_COLOUR_MUTED);
     figure.value = label(figure.box, &puck_font_48, PUCK_COLOUR_TEXT);
-    lv_obj_align(figure.box, LV_ALIGN_BOTTOM_LEFT, i * 280, 0);
   }
 }
 
